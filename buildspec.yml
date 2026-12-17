@@ -1,0 +1,26 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Checking required files"
+      - test -f index.html
+      - test -f appspec.yml
+      - grep -q "23MDBCS341" index.html
+  build:
+    commands:
+      - echo "Adding commit id and build time to the page"
+      - COMMIT=$(echo "$CODEBUILD_RESOLVED_SOURCE_VERSION" | cut -c1-7)
+      - sed -i "s/__COMMIT__/$COMMIT/" index.html
+      - sed -i "s/__BUILD_TIME__/$(date -u '+%Y-%m-%d %H:%M UTC')/" index.html
+  post_build:
+    commands:
+      - echo "Build finished"
+
+artifacts:
+  files:
+    - index.html
+    - style.css
+    - appspec.yml
+    - nginx/**/*
+    - scripts/**/*
